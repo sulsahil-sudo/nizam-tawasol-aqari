@@ -1,8 +1,7 @@
 const SUPABASE_URL =
-'https://dqidszdrsmozozxatzlz.supabase.co';
+'const SUPABASE_URL = 'https://dqidszdrsmozozxatzlz.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_D352-8kPFwD4JJAA7QRybA_QFyEBohq'';
 
-const SUPABASE_ANON_KEY =
-'sb_publishable_D352-8kPFwD4JJAA7QRybA_QFyEBohq';
 
 const supabaseClient =
 window.supabase.createClient(
