@@ -1,181 +1,68 @@
-function toggleListingFields() {
+async function loadListingRegions() {
 
-  const t = v('l_type');
-
-  document.getElementById(
-    'offerPriceGroup'
-  ).style.display =
-    t === 'offer'
-      ? 'block'
-      : 'none';
-
-  document.getElementById(
-    'requestBudgetGroup'
-  ).style.display =
-    t === 'request'
-      ? 'grid'
-      : 'none';
-}
-
-function checkListingForm() {
-
-  const type =
-    v('l_type');
-
-  const client =
-    v('l_client');
-
-  const propType =
-    v('l_property_type');
-
-  const city =
-    v('l_city');
-
-  const district =
-    v('l_district');
-
-  let valid =
-    !!(
-      type &&
-      client &&
-      propType &&
-      city &&
-      district
+  const regionSelect =
+    document.getElementById(
+      "l_region"
     );
 
-  if (type === 'offer') {
+  if (!regionSelect) return;
 
-    valid =
-      valid &&
-      !!n('l_price');
+  const regions =
 
-  } else {
+    [...new Set(
 
-    valid =
-      valid &&
-      !!n('l_budget_min') &&
-      !!n('l_budget_max');
+      locationsData.map(
+        x => x.region
+      )
 
-  }
+    )];
 
-  document.getElementById(
-    'btn-save-listing'
-  ).disabled = !valid;
-}
+  regionSelect.innerHTML =
+    `<option value="">
+      المنطقة
+    </option>`;
 
-async function saveListing() {
+  regions.forEach(region => {
 
-  const type =
-    v('l_type');
+    regionSelect.innerHTML +=
 
-  const row = {
-
-    type,
-
-    client_id:
-      v('l_client'),
-
-    property_type:
-      v('l_property_type'),
-
-    city:
-      v('l_city'),
-
-    district:
-      v('l_district'),
-
-    rooms:
-      n('l_rooms') || null,
-
-    area:
-      n('l_area') || null
-
-  };
-
-  if (type === 'offer') {
-
-    row.price =
-      n('l_price');
-
-  } else {
-
-    row.budget_min =
-      n('l_budget_min');
-
-    row.budget_max =
-      n('l_budget_max');
-
-  }
-
-  const { data, error } =
-    await supabaseClient
-      .from('listings')
-      .insert([row])
-      .select()
-      .single();
-
-  if (error)
-    return msg(
-      'listings',
-      '❌ ' + error.message,
-      false
-    );
-
-  console.log(data);
-
-  await loadData();
-
-  [
-    'l_city',
-    'l_district',
-    'l_rooms',
-    'l_area',
-    'l_price',
-    'l_budget_min',
-    'l_budget_max'
-  ].forEach(f => {
-
-    const el =
-      document.getElementById(f);
-
-    if (el) el.value = '';
+    `<option value="${region}">
+      ${region}
+    </option>`;
 
   });
-
-  document.getElementById(
-    'btn-save-listing'
-  ).disabled = true;
-
-  msg(
-    'listings',
-    '✅ تم الحفظ'
-  );
 }
 
 function loadListingCities() {
 
   const region =
     document.getElementById(
-      'l_region'
+      "l_region"
     ).value;
 
   const citySelect =
     document.getElementById(
-      'l_city'
+      "l_city"
     );
 
+  if (!citySelect) return;
+
   citySelect.innerHTML =
-    '<option value="">اختر المدينة</option>';
+    `<option value="">
+      المدينة
+    </option>`;
 
   const cities =
 
     [...new Set(
 
       locationsData
+
         .filter(
           x =>
             x.region === region
         )
+
         .map(
           x => x.city
         )
@@ -197,23 +84,28 @@ function loadListingDistricts() {
 
   const region =
     document.getElementById(
-      'l_region'
+      "l_region"
     ).value;
 
   const city =
     document.getElementById(
-      'l_city'
+      "l_city"
     ).value;
 
   const districtSelect =
     document.getElementById(
-      'l_district'
+      "l_district"
     );
 
+  if (!districtSelect) return;
+
   districtSelect.innerHTML =
-    '<option value="">اختر الحي</option>';
+    `<option value="">
+      الحي
+    </option>`;
 
   const districts =
+
     locationsData.filter(
 
       x =>
@@ -235,15 +127,201 @@ function loadListingDistricts() {
   });
 }
 
-async function delListing(id) {
+async function saveListing() {
 
-  if (!confirm('حذف؟'))
+  const row = {
+
+    type:
+      v("l_type"),
+
+    client_id:
+      v("l_client"),
+
+    region:
+      v("l_region"),
+
+    city:
+      v("l_city"),
+
+    district:
+      v("l_district"),
+
+    price:
+      n("l_price"),
+
+    area:
+      n("l_area"),
+
+    rooms:
+      n("l_rooms")
+
+  };
+
+  if (
+
+    !row.type ||
+
+    !row.client_id ||
+
+    !row.region ||
+
+    !row.city ||
+
+    !row.district
+
+  ) {
+
+    alert(
+      "أكمل البيانات"
+    );
+
     return;
+  }
+
+  const { error } =
+
+    await supabaseClient
+
+      .from("listings")
+
+      .insert([row]);
+
+  if (error) {
+
+    alert(
+      error.message
+    );
+
+    return;
+  }
+
+  await loadData();
+
+  clearListingForm();
+}
+
+function clearListingForm() {
+
+  [
+    "l_region",
+    "l_city",
+    "l_district",
+    "l_price",
+    "l_area",
+    "l_rooms"
+  ]
+
+  .forEach(id => {
+
+    const el =
+      document.getElementById(id);
+
+    if (!el) return;
+
+    if (
+
+      el.tagName ===
+      "SELECT"
+
+    ) {
+
+      el.selectedIndex = 0;
+
+    } else {
+
+      el.value = "";
+
+    }
+
+  });
+}
+
+function renderListings() {
+
+  const table =
+    document.getElementById(
+      "t-listings"
+    );
+
+  if (!table) return;
+
+  table.innerHTML =
+
+    DB.listings.map(
+
+      (l, index) =>
+
+      `
+
+      <tr>
+
+        <td>
+          ${index + 1}
+        </td>
+
+        <td>
+          ${l.type || ""}
+        </td>
+
+        <td>
+          ${l.region || ""}
+        </td>
+
+        <td>
+          ${l.city || ""}
+        </td>
+
+        <td>
+          ${l.district || ""}
+        </td>
+
+        <td>
+          ${l.price || 0}
+        </td>
+
+        <td>
+          ${l.area || 0}
+        </td>
+
+        <td>
+          ${l.rooms || 0}
+        </td>
+
+        <td>
+
+          <button
+            class="btn-del"
+            onclick="deleteListing(${l.id})">
+
+            حذف
+
+          </button>
+
+        </td>
+
+      </tr>
+
+      `
+
+    ).join("");
+}
+
+async function deleteListing(id) {
+
+  if (
+    !confirm("حذف السجل؟")
+  ) return;
 
   await supabaseClient
-    .from('listings')
+
+    .from("listings")
+
     .delete()
-    .eq('id', id);
+
+    .eq(
+      "id",
+      id
+    );
 
   await loadData();
 }
