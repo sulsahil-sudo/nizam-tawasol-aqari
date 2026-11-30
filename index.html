@@ -35,7 +35,7 @@
     </h1>
 
     <p class="subtitle">
-      إدارة العملاء والعروض والطلبات
+      إدارة العملاء والعروض والطلبات والصفقات
     </p>
 
   </div>
@@ -43,35 +43,78 @@
   <div class="dashboard">
 
     <div class="card">
+
       <div class="num"
-           id="statClients">0</div>
+           id="statClients">
+
+        0
+
+      </div>
+
       <div class="title">
         العملاء
       </div>
+
     </div>
 
     <div class="card">
+
       <div class="num"
-           id="statOffers">0</div>
+           id="statListings">
+
+        0
+
+      </div>
+
       <div class="title">
         العروض
       </div>
+
     </div>
 
     <div class="card">
+
       <div class="num"
-           id="statRequests">0</div>
+           id="statRequests">
+
+        0
+
+      </div>
+
       <div class="title">
         الطلبات
       </div>
+
     </div>
 
     <div class="card">
+
       <div class="num"
-           id="statDeals">0</div>
+           id="statDeals">
+
+        0
+
+      </div>
+
       <div class="title">
         الصفقات
       </div>
+
+    </div>
+
+    <div class="card">
+
+      <div class="num"
+           id="statCommission">
+
+        0
+
+      </div>
+
+      <div class="title">
+        إجمالي العمولات
+      </div>
+
     </div>
 
   </div>
@@ -88,7 +131,14 @@
     <button class="home-btn b2"
             onclick="go('listings')">
 
-      🏠 العروض والطلبات
+      🏠 العروض
+
+    </button>
+
+    <button class="home-btn b2"
+            onclick="go('requests')">
+
+      🔎 الطلبات
 
     </button>
 
@@ -110,7 +160,8 @@
 
 </div>
 
-<!-- العملاء -->
+
+<!-- شاشة العملاء -->
 
 <div class="screen view"
      id="v-clients">
@@ -118,7 +169,7 @@
   <div class="view-header">
 
     <h2>
-      العملاء
+      👥 العملاء
     </h2>
 
     <button class="back-btn"
@@ -138,9 +189,14 @@
 
     <input type="text"
            id="c_phone"
-           placeholder="الجوال">
+           placeholder="رقم الجوال">
 
-    <select id="c_region">
+    <input type="email"
+           id="c_email"
+           placeholder="البريد الإلكتروني">
+
+    <select id="c_region"
+            onchange="loadClientCities()">
 
       <option value="">
         المنطقة
@@ -162,11 +218,11 @@
         الجنس
       </option>
 
-      <option>
+      <option value="ذكر">
         ذكر
       </option>
 
-      <option>
+      <option value="أنثى">
         أنثى
       </option>
 
@@ -201,11 +257,179 @@
 
           <th>الجنس</th>
 
+          <th>حذف</th>
+
         </tr>
 
       </thead>
 
       <tbody id="t-clients">
+
+      </tbody>
+
+    </table>
+
+  </div>
+      <!-- شاشة العروض -->
+
+<div class="screen view"
+     id="v-listings">
+
+  <div class="view-header">
+
+    <h2>
+      🏠 العروض العقارية
+    </h2>
+
+    <button class="back-btn"
+            onclick="go('home')">
+
+      الرئيسية
+
+    </button>
+
+  </div>
+
+  <div class="form-grid">
+
+    <select id="l_client">
+
+      <option value="">
+        اختر العميل
+      </option>
+
+    </select>
+
+    <select id="l_listing_type">
+
+      <option value="">
+        نوع العرض
+      </option>
+
+      <option value="بيع">
+        بيع
+      </option>
+
+      <option value="إيجار">
+        إيجار
+      </option>
+
+    </select>
+
+    <select id="l_property_type">
+
+      <option value="">
+        نوع العقار
+      </option>
+
+      <option value="أرض">أرض</option>
+      <option value="فيلا">فيلا</option>
+      <option value="شقة">شقة</option>
+      <option value="عمارة">عمارة</option>
+      <option value="استراحة">استراحة</option>
+      <option value="مزرعة">مزرعة</option>
+
+    </select>
+
+    <select id="l_region"
+            onchange="loadListingCities()">
+
+      <option value="">
+        المنطقة
+      </option>
+
+    </select>
+
+    <select id="l_city"
+            onchange="loadListingDistricts()">
+
+      <option value="">
+        المدينة
+      </option>
+
+    </select>
+
+    <select id="l_district">
+
+      <option value="">
+        الحي
+      </option>
+
+    </select>
+
+    <input type="number"
+           id="l_price"
+           placeholder="السعر">
+
+    <input type="number"
+           id="l_area"
+           placeholder="المساحة">
+
+    <input type="number"
+           id="l_rooms"
+           placeholder="عدد الغرف">
+
+    <input type="text"
+           id="l_ad_url"
+           placeholder="رابط الإعلان">
+
+    <textarea id="l_notes"
+              placeholder="ملاحظات"></textarea>
+
+  </div>
+
+  <button class="btn-save"
+          onclick="saveListing()">
+
+    حفظ العرض
+
+  </button>
+
+  <div class="table-container">
+
+    <table>
+
+      <thead>
+
+        <tr>
+
+          <th>#</th>
+          <th>العميل</th>
+          <th>النوع</th>
+          <th>العقار</th>
+          <th>المنطقة</th>
+          <th>المدينة</th>
+          <th>الحي</th>
+          <th>السعر</th>
+          <th>المساحة</th>
+          <th>الغرف</th>
+          <th>حذف</th>
+
+        </tr>
+
+      </thead>
+
+      <tbody id="t-listings">
+
+      </tbody>
+
+    </
+                    <th>الحي</th>
+
+          <th>السعر</th>
+
+          <th>المساحة</th>
+
+          <th>الغرف</th>
+
+          <th>حذف</th>
+
+        </tr>
+
+      </thead>
+
+      <tbody id="t-listings">
+
       </tbody>
 
     </table>
@@ -213,39 +437,297 @@
   </div>
 
 </div>
-
-<!-- العروض والطلبات -->
+      <!-- شاشة الطلبات -->
 
 <div class="screen view"
-     id="v-listings">
+     id="v-requests">
+
+  <div class="view-header">
+
+    <h2>
+      🔎 الطلبات العقارية
+    </h2>
+
+    <button class="back-btn"
+            onclick="go('home')">
+
+      الرئيسية
+
+    </button>
+
+  </div>
+
+  <div class="form-grid">
+
+    <select id="r_client">
+
+      <option value="">
+        اختر العميل
+      </option>
+
+    </select>
+
+    <select id="r_property_type">
+
+      <option value="">
+        نوع العقار
+      </option>
+
+      <option value="أرض">أرض</option>
+      <option value="فيلا">فيلا</option>
+      <option value="شقة">شقة</option>
+      <option value="عمارة">عمارة</option>
+      <option value="استراحة">استراحة</option>
+      <option value="مزرعة">مزرعة</option>
+
+    </select>
+
+    <select id="r_region"
+            onchange="loadRequestCities()">
+
+      <option value="">
+        المنطقة
+      </option>
+
+    </select>
+
+    <select id="r_city"
+            onchange="loadRequestDistricts()">
+
+      <option value="">
+        المدينة
+      </option>
+
+    </select>
+
+    <select id="r_district">
+
+      <option value="">
+        الحي
+      </option>
+
+    </select>
+
+    <input type="number"
+           id="r_budget_min"
+           placeholder="الميزانية من">
+
+    <input type="number"
+           id="r_budget_max"
+           placeholder="الميزانية إلى">
+
+    <input type="number"
+           id="r_area_min"
+           placeholder="المساحة المطلوبة">
+
+    <input type="number"
+           id="r_rooms"
+           placeholder="الغرف المطلوبة">
+
+    <textarea id="r_notes"
+              placeholder="ملاحظات"></textarea>
+
+  </div>
+
+  <button class="btn-save"
+          onclick="saveRequest()">
+
+    حفظ الطلب
+
+  </button>
+
+  <div class="table-container">
+
+    <table>
+
+      <thead>
+
+        <tr>
+
+          <th>#</th>
+          <th>العميل</th>
+          <th>العقار</th>
+          <th>المنطقة</th>
+          <th>المدينة</th>
+          <th>الحي</th>
+          <th>الميزانية</th>
+          <th>الغرف</th>
+          <th>حذف</th>
+
+        </tr>
+
+      </thead>
+
+      <tbody id="t-requests">
+
+      </tbody>
+
+    </table>
+
+  </div>
 
 </div>
-
-<!-- الصفقات -->
+      <!-- شاشة الصفقات -->
 
 <div class="screen view"
      id="v-deals">
 
-</div>
+  <div class="view-header">
 
-<!-- البحث -->
+    <h2>
+      💰 الصفقات
+    </h2>
+
+    <button class="back-btn"
+            onclick="go('home')">
+
+      الرئيسية
+
+    </button>
+
+  </div>
+
+  <div class="form-grid">
+
+    <select id="d_listing">
+
+      <option value="">
+        اختر العرض
+      </option>
+
+    </select>
+
+    <select id="d_request">
+
+      <option value="">
+        اختر الطلب
+      </option>
+
+    </select>
+
+    <select id="d_type">
+
+      <option value="">
+        نوع الصفقة
+      </option>
+
+      <option value="بيع">
+        بيع
+      </option>
+
+      <option value="إيجار">
+        إيجار
+      </option>
+
+    </select>
+
+    <input type="number"
+           id="d_amount"
+           placeholder="مبلغ الصفقة">
+
+    <input type="number"
+           id="d_commission"
+           placeholder="العمولة">
+
+    <input type="date"
+           id="d_date">
+
+    <textarea id="d_notes"
+              placeholder="ملاحظات الصفقة">
+    </textarea>
+
+  </div>
+
+  <button class="btn-save"
+          onclick="saveDeal()">
+
+    حفظ الصفقة
+
+  </button>
+
+  <div class="table-container">
+
+    <table>
+
+      <thead>
+
+        <tr>
+
+          <th>#</th>
+
+          <th>العرض</th>
+
+          <th>الطلب</th>
+
+          <th>النوع</th>
+
+          <th>المبلغ</th>
+
+          <th>العمولة</th>
+
+          <th>التاريخ</th>
+
+          <th>حذف</th>
+
+        </tr>
+
+      </thead>
+
+      <tbody id="t-deals">
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>
+      <!-- شاشة البحث -->
 
 <div class="screen view"
      id="v-search">
 
+  <div class="view-header">
+
+    <h2>
+      🔍 البحث والاستعلام
+    </h2>
+
+    <button class="back-btn"
+            onclick="go('home')">
+
+      الرئيسية
+
+    </button>
+
+  </div>
+
+  <div class="search-bar">
+
+    <input type="text"
+           id="searchInput"
+           placeholder="ابحث باسم أو جوال أو منطقة أو مدينة">
+
+    <button class="btn-save"
+            onclick="doSearch()">
+
+      بحث
+
+    </button>
+
+  </div>
+
+  <div id="searchResults">
+
+    <div class="empty">
+
+      اكتب كلمة للبحث
+
+    </div>
+
+  </div>
+
 </div>
+      
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script src="system.js"></script>
-
-<script src="clients.js"></script>
-
-<script src="listings.js"></script>
-
-<script src="deals.js"></script>
-
-<script src="search.js"></script>
-
-</body>
-</html>
+</div>
