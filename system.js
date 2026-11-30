@@ -1,8 +1,8 @@
 const SUPABASE_URL =
-'https://jlvtkghpbdssrjyeeeim.supabase.co';
+"ضع_رابط_مشروع_سبابيس";
 
 const SUPABASE_KEY =
-'ضع مفتاحك الحالي هنا';
+"ضع_المفتاح_هنا";
 
 const supabaseClient =
 window.supabase.createClient(
@@ -18,435 +18,157 @@ let DB = {
 
 let locationsData = [];
 
-function go(name) {
+function go(name){
 
   document
-    .querySelectorAll('.view')
+    .querySelectorAll(".view")
     .forEach(v =>
-      v.classList.remove('active')
+      v.classList.remove("active")
     );
 
   document
-    .getElementById('v-' + name)
-    .classList.add('active');
+    .getElementById("v-" + name)
+    .classList.add("active");
+
 }
 
-function v(id) {
+function v(id){
 
   return document
     .getElementById(id)
     .value
     .trim();
+
 }
 
-function n(id) {
+function n(id){
 
-  return Math.abs(
+  return Number(
 
-    Number(
+    document
+      .getElementById(id)
+      .value
 
-      document
-        .getElementById(id)
-        .value
+  ) || 0;
 
-    )
-
-  );
 }
 
 function msg(
   key,
   text,
   ok = true
-) {
+){
 
   const el =
     document.getElementById(
-      'm-' + key
+      "m-" + key
     );
+
+  if(!el) return;
 
   el.textContent = text;
 
   el.className =
-    'msg ' +
-    (ok ? 'ok' : 'err');
+    "msg " +
+    (ok ? "ok" : "err");
 
-  setTimeout(() => {
+  setTimeout(()=>{
 
-    el.className = 'msg';
+    el.className = "msg";
 
-  }, 3000);
+  },3000);
 }
 
-function getClientName(id) {
+async function loadData(){
 
-  const c =
-    DB.clients.find(
-      c =>
-      String(c.id) ===
-      String(id)
-    );
-
-  return c
-    ? c.name
-    : '⚠️';
-}
-
-async function loadData() {
-
-  const { data: c } =
+  const clientsResult =
     await supabaseClient
-      .from('clients')
-      .select('*')
-      .order('id');
+      .from("clients")
+      .select("*")
+      .order("id");
 
-  const { data: l } =
+  const listingsResult =
     await supabaseClient
-      .from('listings')
-      .select('*')
-      .order('id');
+      .from("listings")
+      .select("*")
+      .order("id");
 
-  const { data: d } =
+  const dealsResult =
     await supabaseClient
-      .from('deals')
-      .select('*')
-      .order('id');
+      .from("deals")
+      .select("*")
+      .order("id");
 
-  DB.clients = c || [];
-  DB.listings = l || [];
-  DB.deals = d || [];
+  DB.clients =
+    clientsResult.data || [];
 
-  renderAll();
+  DB.listings =
+    listingsResult.data || [];
 
-  refreshSelects();
+  DB.deals =
+    dealsResult.data || [];
+
+  renderClients();
 
   updateDashboard();
 }
 
-function refreshSelects() {
+function updateDashboard(){
 
-  const clients =
-
-    '<option value="">اختر</option>' +
-
-    DB.clients.map(c =>
-
-      `<option value="${c.id}">
-        ${c.name}
-      </option>`
-
-    ).join('');
-
-  document.getElementById(
-    'l_client'
-  ).innerHTML = clients;
-
-  document.getElementById(
-    'd_listing'
-  ).innerHTML =
-
-    '<option value="">اختر</option>' +
-
-    DB.listings.map(l =>
-
-      `<option value="${l.id}">
-        ${
-          l.type === 'offer'
-          ? 'عرض'
-          : 'طلب'
-        }
-
-        #${l.id}
-      </option>`
-
-    ).join('');
-}
-
-async function delDeal(id) {
-
-  if (!confirm('حذف؟'))
-    return;
-
-  await supabaseClient
-    .from('deals')
-    .delete()
-    .eq('id', id);
-
-  await loadData();
-}
-function renderAll() {
-
-  document.getElementById(
-    't-clients'
-  ).innerHTML =
-
-  DB.clients.map((c, i) => `
-
-  <tr>
-
-    <td>${i+1}</td>
-
-    <td>${c.id}</td>
-
-    <td>${c.name}</td>
-
-    <td>${c.phone}</td>
-
-    <td>${c.region || '-'}</td>
-
-    <td>${c.city}</td>
-
-    <td>${c.gender || '—'}</td>
-
-    <td>
-
-      <button
-        class="btn-del"
-        onclick="delClient('${c.id}')">
-
-        حذف
-
-      </button>
-
-    </td>
-
-  </tr>
-
-  `).join('');
-
-  document.getElementById(
-    't-deals'
-  ).innerHTML =
-
-  DB.deals.map((d,i)=>`
-
-  <tr>
-
-    <td>${i+1}</td>
-
-    <td>#${d.listing_id}</td>
-
-    <td>${d.type}</td>
-
-    <td>${d.amount}</td>
-
-    <td>${d.commission}</td>
-
-    <td>${d.date}</td>
-
-    <td>
-
-      <button
-        class="btn-del"
-        onclick="delDeal('${d.id}')">
-
-        حذف
-
-      </button>
-
-    </td>
-
-  </tr>
-
-  `).join('');
-}
-
-function doSearch() {
-
-  const q =
-    v('searchInput')
-      .toLowerCase();
-
-  const scope =
-    v('searchScope');
-
-  const box =
+  const statClients =
     document.getElementById(
-      'searchResults'
+      "statClients"
     );
 
-  if (!q) {
+  const statOffers =
+    document.getElementById(
+      "statOffers"
+    );
 
-    box.innerHTML =
-      '<div class="empty">اكتب كلمة للبحث</div>';
+  const statRequests =
+    document.getElementById(
+      "statRequests"
+    );
 
-    return;
-  }
+  const statDeals =
+    document.getElementById(
+      "statDeals"
+    );
 
-  let html = '';
+  if(statClients)
+    statClients.textContent =
+      DB.clients.length;
 
-  let total = 0;
+  if(statOffers)
+    statOffers.textContent =
 
-  if (
-    scope === 'all' ||
-    scope === 'clients'
-  ) {
+      DB.listings.filter(
+        x => x.type === "offer"
+      ).length;
 
-    const rows =
-      DB.clients.filter(c =>
+  if(statRequests)
+    statRequests.textContent =
 
-        Object.values(c).some(v =>
+      DB.listings.filter(
+        x => x.type === "request"
+      ).length;
 
-          String(v)
-            .toLowerCase()
-            .includes(q)
-
-        )
-
-      );
-
-    if (rows.length) {
-
-      total += rows.length;
-
-      html += `
-      <h3>
-      العملاء (${rows.length})
-      </h3>
-      `;
-
-    }
-  }
-
-  if (
-    scope === 'all' ||
-    scope === 'listings'
-  ) {
-
-    const rows =
-      DB.listings.filter(l =>
-
-        Object.values(l).some(v =>
-
-          String(v)
-            .toLowerCase()
-            .includes(q)
-
-        )
-
-      );
-
-    if (rows.length) {
-
-      total += rows.length;
-
-      html += `
-      <h3>
-      العروض والطلبات
-      (${rows.length})
-      </h3>
-      `;
-
-    }
-  }
-
-  if (
-    scope === 'all' ||
-    scope === 'deals'
-  ) {
-
-    const rows =
-      DB.deals.filter(d =>
-
-        Object.values(d).some(v =>
-
-          String(v)
-            .toLowerCase()
-            .includes(q)
-
-        )
-
-      );
-
-    if (rows.length) {
-
-      total += rows.length;
-
-      html += `
-      <h3>
-      الصفقات
-      (${rows.length})
-      </h3>
-      `;
-
-    }
-  }
-
-  box.innerHTML =
-
-    total === 0
-
-    ? '<div class="empty">لا توجد نتائج</div>'
-
-    : `
-      <div style="color:#27ae60;font-weight:bold">
-
-      ✅ ${total} نتيجة
-
-      </div>
-
-      ${html}
-      `;
+  if(statDeals)
+    statDeals.textContent =
+      DB.deals.length;
 }
 
-function updateDashboard() {
-
-  document.getElementById(
-    'statClients'
-  ).textContent =
-    DB.clients.length;
-
-  document.getElementById(
-    'statOffers'
-  ).textContent =
-    DB.listings.filter(
-      x => x.type === 'offer'
-    ).length;
-
-  document.getElementById(
-    'statRequests'
-  ).textContent =
-    DB.listings.filter(
-      x => x.type === 'request'
-    ).length;
-
-  document.getElementById(
-    'statDeals'
-  ).textContent =
-    DB.deals.length;
-
-  document.getElementById(
-    'statCommission'
-  ).textContent =
-
-    DB.deals.reduce(
-
-      (sum, d) =>
-
-        sum +
-        (
-          Number(
-            d.commission
-          ) || 0
-        ),
-
-      0
-
-    ).toLocaleString('ar-SA');
-}
-
-async function loadRegions() {
+async function loadRegions(){
 
   const { data } =
     await supabaseClient
-      .from('locations')
-      .select('*');
+      .from("locations")
+      .select("*");
 
   locationsData =
     data || [];
 
   const regions =
-
     [...new Set(
 
       locationsData.map(
@@ -457,78 +179,36 @@ async function loadRegions() {
 
   const clientRegion =
     document.getElementById(
-      'c_region'
+      "c_region"
     );
 
-  const listingRegion =
-    document.getElementById(
-      'l_region'
-    );
+  if(clientRegion){
 
-  clientRegion.innerHTML =
-    '<option value="">اختر المنطقة</option>';
-
-  listingRegion.innerHTML =
-    '<option value="">اختر المنطقة</option>';
-
-  regions.forEach(region => {
-
-    clientRegion.innerHTML +=
-
-      `<option value="${region}">
-      ${region}
+    clientRegion.innerHTML =
+      `<option value="">
+        المنطقة
       </option>`;
 
-    listingRegion.innerHTML +=
+    regions.forEach(region=>{
+
+      clientRegion.innerHTML +=
 
       `<option value="${region}">
-      ${region}
+        ${region}
       </option>`;
-  });
-}
 
-function exportExcel() {
+    });
 
-  const wb =
-    XLSX.utils.book_new();
-
-  XLSX.utils.book_append_sheet(
-    wb,
-    XLSX.utils.json_to_sheet(
-      DB.clients
-    ),
-    'العملاء'
-  );
-
-  XLSX.utils.book_append_sheet(
-    wb,
-    XLSX.utils.json_to_sheet(
-      DB.listings
-    ),
-    'العروض_والطلبات'
-  );
-
-  XLSX.utils.book_append_sheet(
-    wb,
-    XLSX.utils.json_to_sheet(
-      DB.deals
-    ),
-    'الصفقات'
-  );
-
-  XLSX.writeFile(
-    wb,
-    'النظام_العقاري.xlsx'
-  );
+  }
 }
 
 window.addEventListener(
-  'load',
-  async () => {
-
-    await loadData();
+  "load",
+  async ()=>{
 
     await loadRegions();
+
+    await loadData();
 
   }
 );
